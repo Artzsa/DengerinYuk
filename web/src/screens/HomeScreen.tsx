@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CatAvatar, LockIcon, StarIcon } from '../components/Illustrations';
+import { CatAvatar, StarIcon } from '../components/Illustrations';
 import { fill, uiStrings, type UiLanguage } from '../i18n';
 import type { CategoryId, CategorySummary, ChildProfile, DailyQuizStatus, Progress, UserAccount } from '../types';
 
@@ -16,7 +16,6 @@ interface HomeScreenProps {
   onStart: (category?: CategoryId) => void | Promise<void>;
   onStartDaily: () => void | Promise<void>;
   onOpenStories: () => void;
-  onOpenParent: () => void;
   onOpenPaywall: () => void;
   onOpenAdmin: () => void;
   onLogin: (email: string, password: string) => Promise<void>;
@@ -43,7 +42,6 @@ export function HomeScreen({
   onStart,
   onStartDaily,
   onOpenStories,
-  onOpenParent,
   onOpenPaywall,
   onOpenAdmin,
   onLogin,
@@ -59,14 +57,6 @@ export function HomeScreen({
   const [authError, setAuthError] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const t = uiStrings(language);
-  const categoryNameEn: Record<CategoryId, string> = {
-    matematika: 'Math',
-    memory: 'Memory',
-    logika: 'Logic',
-    nilai: 'Life Values',
-    kemandirian: 'Independence',
-    keamanan: 'Safety',
-  };
 
   const totalCards = categories.reduce((sum, category) => sum + category.total, 0);
   const played = categories.reduce((sum, category) => sum + category.played, 0);
@@ -216,10 +206,7 @@ export function HomeScreen({
           <>
             <p className="banner-kicker">Profil Anak</p>
             <h2>Tambah profil anak dulu</h2>
-            <p className="banner-note">Buka Mode Ortu untuk membuat profil anak.</p>
-            <button type="button" className="button button-primary" onClick={onOpenParent}>
-              Buka Mode Ortu
-            </button>
+            <p className="banner-note">Profil anak dibuat otomatis saat mendaftar.</p>
           </>
         ) : remaining > 0 ? (
           <>
@@ -286,37 +273,7 @@ export function HomeScreen({
         </section>
       )}
 
-      <section aria-labelledby="themes-title">
-        <h2 id="themes-title" className="section-title">{t.themesTitle}</h2>
-        <ul className="category-grid">
-          {categories.map((category) => {
-            const isMath = category.id === 'matematika';
-            return (
-              <li key={category.id}>
-                <button
-                  type="button"
-                  className={`category-card${category.locked ? ' is-locked' : ''}`}
-                  disabled={!child || starting || category.total === 0 || (!category.locked && !category.available)}
-                  onClick={() => void onStart(category.id)}
-                >
-                  <span className={`category-mark ${isMath && !category.locked ? 'category-mark-math' : ''}`} aria-hidden="true">
-                    {category.locked ? <LockIcon size={20} /> : isMath ? '+' : '—'}
-                  </span>
-                  <span className="category-name">{language === 'en' ? categoryNameEn[category.id] : category.name}</span>
-                  <span className="category-meta">
-                    {!user ? t.metaLoginFirst : !child ? t.metaAddChild : category.locked ? t.metaLocked : fill(t.metaCards, { played: category.played, total: category.accessibleTotal })}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
       <div className="home-links">
-        <button type="button" className="parent-link" onClick={onOpenParent}>
-          <LockIcon /> Mode Ortu
-        </button>
         {user && (
           <button type="button" className="parent-link" onClick={() => void onLogout()}>
             Keluar

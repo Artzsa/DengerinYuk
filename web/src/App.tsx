@@ -416,7 +416,6 @@ export function App() {
             onStart={startSession}
             onStartDaily={startDailyQuiz}
             onOpenStories={() => void openStories()}
-            onOpenParent={() => setScreen('parent')}
             onOpenPaywall={() => setScreen('paywall')}
             onOpenAdmin={() => setScreen('admin')}
             onLogin={handleLogin}

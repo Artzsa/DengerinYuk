@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EdgeTTS } from 'node-edge-tts';
+import { resolveDatabasePath } from './db.mjs';
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const cardsDir = path.join(serverDir, '..', 'public', 'audio', 'cards');
+const distCardsDir = path.join(serverDir, '..', 'dist', 'audio', 'cards');
+const persistentCardsDir = path.join(path.dirname(resolveDatabasePath()), 'audio', 'cards');
 const VOICE = process.env.EDGE_TTS_VOICE || 'id-ID-GadisNeural';
 
 export function generatedCardAudioUrl(cardId) {
@@ -31,6 +34,14 @@ export async function synthesizeCardAudio(card) {
       const stat = fs.statSync(tempPath);
       if (stat.size <= 1000) throw new Error('File audio tidak terbuat.');
       fs.renameSync(tempPath, finalPath);
+      for (const targetDir of [distCardsDir, persistentCardsDir]) {
+        try {
+          fs.mkdirSync(targetDir, { recursive: true });
+          fs.copyFileSync(finalPath, path.join(targetDir, `${card.id}.mp3`));
+        } catch {
+          // Salinan di dist/persisten bersifat tambahan; file utama tetap di public/.
+        }
+      }
       return generatedCardAudioUrl(card.id);
     } catch (error) {
       lastError = error;

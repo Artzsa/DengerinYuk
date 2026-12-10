@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generatedCardAudioUrl, synthesizeCardAudio } from './audio.mjs';
 import { createSession, deleteSession, deleteUserSessions, getSessionUser, hashSecret, LOGIN_TTL_MS, PIN_UNLOCK_TTL_MS, verifySecret } from './auth.mjs';
 import { buildCardsWorkbook, parseCardsWorkbook } from './excel.mjs';
-import { openDatabase, resetCardsToSeed, withTransaction } from './db.mjs';
+import { openDatabase, resetCardsToSeed, resolveDatabasePath, withTransaction } from './db.mjs';
 import {
   PAYMENT_AMOUNT_IDR,
   PAYMENT_PROVIDER,
@@ -772,6 +772,20 @@ export function createApp(options = {}) {
     const indexPath = path.join(distDir, 'index.html');
     let filePath = path.resolve(distDir, `.${decodeURIComponent(url.pathname)}`);
     if (filePath !== distDir && !filePath.startsWith(distDir + path.sep)) throw httpError(403, 'Path tidak valid.');
+
+    if (!fs.existsSync(filePath) && url.pathname.startsWith('/audio/')) {
+      const fallbackRoots = [
+        { root: path.join(serverDir, '..', 'public'), subPath: url.pathname },
+        { root: path.join(path.dirname(resolveDatabasePath()), 'audio'), subPath: url.pathname.slice('/audio'.length) },
+      ];
+      for (const { root, subPath } of fallbackRoots) {
+        const candidate = path.resolve(root, `.${decodeURIComponent(subPath)}`);
+        if ((candidate === root || candidate.startsWith(root + path.sep)) && fs.existsSync(candidate) && !fs.statSync(candidate).isDirectory()) {
+          filePath = candidate;
+          break;
+        }
+      }
+    }
 
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
       if (path.extname(url.pathname)) throw httpError(404, 'File tidak ditemukan.');

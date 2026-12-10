@@ -317,9 +317,6 @@ export function HomeScreen({
         <button type="button" className="parent-link" onClick={onOpenParent}>
           <LockIcon /> Mode Ortu
         </button>
-        <button type="button" className="parent-link admin-link" onClick={onOpenAdmin}>
-          Admin
-        </button>
         {user && (
           <button type="button" className="parent-link" onClick={() => void onLogout()}>
             Keluar
